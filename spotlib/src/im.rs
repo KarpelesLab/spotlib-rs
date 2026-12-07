@@ -45,7 +45,7 @@ impl InstantMessage {
             _ => {
                 return Err(Error::Other(
                     "invalid message, message ID is missing".into(),
-                ))
+                ));
             }
         }
         if let Some(HeaderValue::Integer(v)) = b.header.get("flg") {

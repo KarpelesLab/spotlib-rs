@@ -101,7 +101,7 @@ pub fn recv_packet(reader: &mut WsReader) -> Result<Incoming> {
                     io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
                 ) =>
             {
-                return Ok(Incoming::Timeout)
+                return Ok(Incoming::Timeout);
             }
             Err(e) => return Err(Error::Ws(e.to_string())),
         }

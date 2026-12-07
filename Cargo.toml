@@ -8,8 +8,8 @@ members = ["spotproto", "spotlib"]
 exclude = ["spot-web"]
 
 [workspace.package]
-edition = "2021"
-rust-version = "1.88"
+edition = "2024"
+rust-version = "1.95"
 authors = ["Karpelès Lab Inc."]
 license = "MIT"
 repository = "https://github.com/KarpelesLab/spotlib-rs"

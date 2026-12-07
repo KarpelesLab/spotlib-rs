@@ -10,11 +10,11 @@
 //! online.
 
 use std::future::Future;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use futures_util::future::{select, Either};
+use futures_util::future::{Either, select};
 use gloo_timers::future::TimeoutFuture;
 use spotproto::Packet;
 
@@ -199,7 +199,7 @@ async fn handshake(
         {
             Some(Ok(Incoming::Packet(data))) => data,
             Some(Ok(Incoming::Closed)) => {
-                return Err(Error::Ws("connection closed during handshake".into()))
+                return Err(Error::Ws("connection closed during handshake".into()));
             }
             Some(Err(e)) => return Err(e),
             None => return Err(Error::Ws("handshake timed out".into())),

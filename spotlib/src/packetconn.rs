@@ -13,14 +13,14 @@ use crate::client::{Client, HandlerRc, Inner};
 use crate::error::{Error, Result};
 
 #[cfg(feature = "native")]
-use std::sync::{mpsc, Mutex};
+use std::sync::{Mutex, mpsc};
 
 #[cfg(not(feature = "native"))]
 use futures_channel::mpsc;
 #[cfg(not(feature = "native"))]
-use futures_util::lock::Mutex;
-#[cfg(not(feature = "native"))]
 use futures_util::StreamExt;
+#[cfg(not(feature = "native"))]
+use futures_util::lock::Mutex;
 
 /// A packet-oriented connection bound to an endpoint name. Messages sent to
 /// `<target_id>/<name>` are received here; outgoing packets are encrypted

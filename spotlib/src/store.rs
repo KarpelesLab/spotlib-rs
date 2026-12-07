@@ -5,10 +5,10 @@
 use std::path::{Path, PathBuf};
 
 use bottlers::{Keychain, PrivateKey};
-use purecrypto::der::{pem_decode, pem_encode, Reader};
+use purecrypto::der::{Reader, pem_decode, pem_encode};
+use purecrypto::ec::CurveId;
 use purecrypto::ec::boxed::BoxedEcdsaPrivateKey;
 use purecrypto::ec::ecdsa::EcdsaPrivateKey;
-use purecrypto::ec::CurveId;
 
 use crate::error::{Error, Result};
 use crate::identity::clone_private_key;
@@ -94,10 +94,10 @@ impl DiskStore {
                 continue;
             }
             // load what we can, skip unreadable/unsupported files
-            if let Ok(data) = std::fs::read_to_string(entry.path()) {
-                if let Ok(key) = parse_key_pem(&data) {
-                    self.keys.push(key);
-                }
+            if let Ok(data) = std::fs::read_to_string(entry.path())
+                && let Ok(key) = parse_key_pem(&data)
+            {
+                self.keys.push(key);
             }
         }
         Ok(())

@@ -62,10 +62,10 @@ pub(crate) fn main_thread(inner: Arc<Inner>) {
         }
         tick = 0;
         let cnt = inner.conn_cnt.load(Ordering::Relaxed);
-        if cnt < inner.min_conn.load(Ordering::Relaxed) {
-            if let Err(e) = run_connect(&inner) {
-                inner.logf(format_args!("failed to perform connection: {e}"));
-            }
+        if cnt < inner.min_conn.load(Ordering::Relaxed)
+            && let Err(e) = run_connect(&inner)
+        {
+            inner.logf(format_args!("failed to perform connection: {e}"));
         }
     }
 }

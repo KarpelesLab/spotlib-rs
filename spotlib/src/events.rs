@@ -1,7 +1,7 @@
 //! A small event hub for client status notifications.
 
-use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Mutex;
+use std::sync::mpsc::{Receiver, Sender, channel};
 
 /// Events emitted by the client.
 #[derive(Debug, Clone, PartialEq, Eq)]

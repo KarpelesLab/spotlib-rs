@@ -24,5 +24,5 @@ pub use clientid::ClientId;
 pub use encoding::{base64url_decode, base64url_encode};
 pub use error::Error;
 pub use handshake::{HandshakeRequest, HandshakeResponse};
-pub use message::{Message, MSG_FLAG_ERROR, MSG_FLAG_NOT_BOTTLE, MSG_FLAG_RESPONSE};
-pub use packet::{parse, version_and_packet, Packet, HANDSHAKE, INSTANT_MSG, PING_PONG};
+pub use message::{MSG_FLAG_ERROR, MSG_FLAG_NOT_BOTTLE, MSG_FLAG_RESPONSE, Message};
+pub use packet::{HANDSHAKE, INSTANT_MSG, PING_PONG, Packet, parse, version_and_packet};

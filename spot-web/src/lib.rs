@@ -114,7 +114,11 @@ impl SpotClient {
         let client = self.client.clone();
         future_to_promise(async move {
             client
-                .query(&target, body.as_bytes(), Duration::from_millis(timeout_ms as u64))
+                .query(
+                    &target,
+                    body.as_bytes(),
+                    Duration::from_millis(timeout_ms as u64),
+                )
                 .await
                 .map(|v| JsValue::from_str(&String::from_utf8_lossy(&v)))
                 .map_err(|e| JsValue::from_str(&e.to_string()))

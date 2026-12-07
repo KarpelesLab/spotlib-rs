@@ -9,7 +9,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::{mpsc, Arc, Mutex, RwLock};
+use std::sync::{Arc, Mutex, RwLock, mpsc};
 use std::time::{Duration, SystemTime};
 
 #[cfg(feature = "native")]
@@ -18,7 +18,7 @@ use std::sync::Condvar;
 use std::time::Instant;
 
 use bottlers::{Bottle, IDCard, Keychain, Opener, PrivateKey};
-use spotproto::{Message, MSG_FLAG_ERROR, MSG_FLAG_NOT_BOTTLE, MSG_FLAG_RESPONSE};
+use spotproto::{MSG_FLAG_ERROR, MSG_FLAG_NOT_BOTTLE, MSG_FLAG_RESPONSE, Message};
 
 use crate::error::{Error, Result};
 use crate::events::{ClientEvent, Hub};
@@ -456,7 +456,7 @@ impl Inner {
                     Err(Error::Closed)
                 } else {
                     Err(Error::Timeout)
-                }
+                };
             }
         };
 
@@ -804,7 +804,7 @@ impl Inner {
                     Err(Error::Closed)
                 } else {
                     Err(Error::Timeout)
-                }
+                };
             }
         };
 
