@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1](https://github.com/KarpelesLab/spotlib-rs/compare/spotlib-v0.2.0...spotlib-v0.2.1) - 2026-12-07
+
+### Other
+
+- move to edition 2024, MSRV 1.95
+
 ## [0.1.3](https://github.com/KarpelesLab/spotlib-rs/compare/spotlib-v0.1.2...spotlib-v0.1.3) - 2026-10-18
 
 ### Other
