@@ -11,28 +11,14 @@ use ciborium::value::Value;
 
 use crate::error::{Error, Result};
 
-/// Duplicates a private key by round-tripping its secret material.
-/// Supported variants: ECDSA P-256, Ed25519, RSA. Other key types cannot be
-/// duplicated with the current purecrypto API.
+/// Duplicates a private key: in-process keys round-trip their secret
+/// material, external (device) keys share their device handle.
 pub fn clone_private_key(key: &PrivateKey) -> Result<PrivateKey> {
-    match key {
-        PrivateKey::Ecdsa(sk) => {
-            let copy = purecrypto::ec::ecdsa::EcdsaPrivateKey::from_bytes(&sk.to_bytes())
-                .map_err(|e| Error::Other(format!("bad ecdsa key: {e:?}")))?;
-            Ok(PrivateKey::Ecdsa(copy))
-        }
-        PrivateKey::Ed25519(sk) => Ok(PrivateKey::Ed25519(
-            purecrypto::ec::Ed25519PrivateKey::from_bytes(sk.to_bytes()),
-        )),
-        PrivateKey::Rsa(sk) => {
-            let copy = purecrypto::rsa::BoxedRsaPrivateKey::from_pkcs8_der(&sk.to_pkcs8_der())
-                .map_err(|e| Error::Other(format!("bad rsa key: {e:?}")))?;
-            Ok(PrivateKey::Rsa(copy))
-        }
-        _ => Err(Error::Other(
-            "unsupported key type for spot client identity".into(),
-        )),
-    }
+    key.try_clone().map_err(|e| {
+        Error::Other(format!(
+            "unsupported key type for spot client identity: {e}"
+        ))
+    })
 }
 
 /// Returns the purposes a key should be listed with on an ID card, mirroring
@@ -46,6 +32,14 @@ fn key_purposes(key: &PrivateKey) -> &'static [&'static str] {
         PrivateKey::MlKem(_) => &["decrypt"],
         PrivateKey::MlDsa44(_) | PrivateKey::MlDsa65(_) | PrivateKey::MlDsa87(_) => &["sign"],
         PrivateKey::SlhDsa(_) => &["sign"],
+        // A device key says what it can do (a TPM keeps separate signing and
+        // ECDH keys, listed as such — like gobottle's KeyPurposes()).
+        k => match (k.can_sign(), k.can_decrypt()) {
+            (true, true) => &["decrypt", "sign"],
+            (true, false) => &["sign"],
+            (false, true) => &["decrypt"],
+            (false, false) => &[],
+        },
     }
 }
 
@@ -69,12 +63,7 @@ pub fn add_key_purposes(id: &mut IDCard, pkix: Vec<u8>, purposes: &[&str], now: 
     if let Some(sub) = id.subkeys.iter_mut().find(|s| s.key == pkix) {
         sub.add_purpose(purposes);
     } else {
-        let mut sub = SubKey {
-            key: pkix,
-            issued: now,
-            expires: None,
-            purposes: Vec::new(),
-        };
+        let mut sub = SubKey::new(pkix, now);
         sub.add_purpose(purposes);
         id.subkeys.push(sub);
     }
@@ -142,21 +131,23 @@ pub fn parse_membership(buf: &[u8]) -> Result<Membership> {
         }
         _ => None,
     };
-    Ok(Membership {
-        subject: opt_bytes(1),
-        key: opt_bytes(2).ok_or_else(|| Error::Other("membership key missing".into()))?,
-        status: match get(3) {
-            Some(Value::Text(t)) => t.clone(),
-            _ => return Err(Error::Other("membership status missing".into())),
-        },
-        issued: match get(4) {
-            Some(Value::Integer(i)) => i128::from(*i) as i64,
-            _ => 0,
-        },
-        info,
-        sign_key: opt_bytes(6),
-        signature: opt_bytes(7),
-    })
+    let key = opt_bytes(2).ok_or_else(|| Error::Other("membership key missing".into()))?;
+    let status = match get(3) {
+        Some(Value::Text(t)) => t.clone(),
+        _ => return Err(Error::Other("membership status missing".into())),
+    };
+    let issued = match get(4) {
+        Some(Value::Integer(i)) => i128::from(*i) as i64,
+        _ => 0,
+    };
+    // `Membership` is non-exhaustive: build via `new`, then set every field.
+    let mut m = Membership::new(Vec::new(), key, issued);
+    m.subject = opt_bytes(1);
+    m.status = status;
+    m.info = info;
+    m.sign_key = opt_bytes(6);
+    m.signature = opt_bytes(7);
+    Ok(m)
 }
 
 /// Returns true if the open result carries a verified signature by any
